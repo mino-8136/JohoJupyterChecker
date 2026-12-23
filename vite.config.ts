@@ -10,6 +10,12 @@ export default defineConfig({
   build: {
     assetsDir: "static",
   },
+  server: {
+    // 開発時は `python main.py --dev` で起動したAPIへ中継する
+    proxy: {
+      '/api': { target: 'http://localhost:5000', changeOrigin: true }
+    }
+  },
 
   resolve: {
     alias: {

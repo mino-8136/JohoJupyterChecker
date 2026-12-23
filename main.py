@@ -1,19 +1,18 @@
+import urllib.error
 import urllib.request
 from flask import Flask, request, jsonify, render_template
-from flask_cors import CORS
 from pathlib import Path
 import json
 import os
 import sys
 import tempfile
-import webbrowser
 import webview
 import threading
-import urllib
-import urllib.request
+from werkzeug.serving import make_server
 
 from utils.file_utils import base_dir, docs_dir
 from utils.evaluation_utils import evaluate_submission
+from utils.local_api_guard import generate_token, protect_local_api
 
 #--------------------------------------------------------------#
 is_offline = False # オフラインモードの場合はTrueにする
@@ -25,7 +24,6 @@ app = Flask(
     static_folder= base_dir() /  "dist/static", 
     static_url_path="/static"
 )
-CORS(app)
 
 # コース一覧を取得するAPI
 @app.route('/api/courses')
@@ -100,20 +98,35 @@ def submit_assignment():
 def index():
     return render_template("index.html")
 
-def start_server():
-    app.run(port=5000, debug=False)
+DEV_PORT = 5000
+DEV_SCREEN = "http://localhost:5173"
 
-if __name__ == '__main__':
-    # WebBrowser版の場合
-    #webbrowser.open("http://localhost:5000/", new=2, autoraise=True)
-    #app.run(debug=True, port=5000)
+def run_dev_server():
+    # 開発用: 画面は `npm run dev` で動かし、このサーバーはAPIだけを担当する
+    token = generate_token()
+    protect_local_api(app, token, DEV_PORT, extra_origins=[DEV_SCREEN])
+    print(f"ブラウザで開くURL: {DEV_SCREEN}/#token={token}", flush=True)
+    app.run(host="127.0.0.1", port=DEV_PORT, debug=False)
+
+def run_app():
+    # 空いているポートを自動で選ぶ(同時に複数起動しても、互いに混ざらないようにするため)
+    server = make_server("127.0.0.1", 0, app, threaded=True)
+    token = generate_token()
+    protect_local_api(app, token, server.server_port)
 
     # Flaskサーバーをバックグラウンドで実行
-    thread = threading.Thread(target=start_server)
+    thread = threading.Thread(target=server.serve_forever)
     thread.daemon = True
     thread.start()
 
-    # Pywebviewウィンドウを開く
-    webview.create_window("JohoJupyterChecker", "http://localhost:5000/", width=600, height=800, min_size=(500, 300))
+    # Pywebviewウィンドウを開く(合言葉はこの画面にだけ渡す)
+    url = f"http://localhost:{server.server_port}/#token={token}"
+    webview.create_window("JohoJupyterChecker", url, width=600, height=800, min_size=(500, 300))
     webview.start()
     sys.exit()
+
+if __name__ == '__main__':
+    if "--dev" in sys.argv:
+        run_dev_server()
+    else:
+        run_app()
