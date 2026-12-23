@@ -3,6 +3,7 @@ export class Assignment {
   title: string
   description: string
   problems: Problem[]
+  problemsHash?: string // 採点前の問題データから計算した値(改ざん検知用)
 
   constructor(id: number, title: string, description: string, problems: Problem[]) {
     this.id = id

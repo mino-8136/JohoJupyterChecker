@@ -1,7 +1,6 @@
 import urllib.error
 import urllib.request
 from flask import Flask, request, jsonify, render_template
-from pathlib import Path
 import json
 import os
 import sys
@@ -10,12 +9,18 @@ import webview
 import threading
 from werkzeug.serving import make_server
 
-from utils.file_utils import base_dir, docs_dir
+from utils.file_utils import base_dir, docs_dir, generate_course_structure, load_assignment, use_offline
 from utils.evaluation_utils import evaluate_submission
 from utils.local_api_guard import generate_token, protect_local_api
 
 #--------------------------------------------------------------#
-is_offline = False # オフラインモードの場合はTrueにする
+# オフラインかどうかは起動時に自動で決まる
+#   exe    : 同じ場所に docs フォルダがあればオフライン、なければオンライン
+#   開発時 : `--offline` を付けて起動するとオフライン、付けなければオンライン
+is_offline = use_offline(sys.argv)
+
+# オンラインで使うコース一覧の配信元
+online_course_list_url = "https://mino-8136.github.io/JohoJupyterChecker/course_list.json"
 #--------------------------------------------------------------#
 
 app = Flask(
@@ -25,20 +30,22 @@ app = Flask(
     static_url_path="/static"
 )
 
+# オンラインとオフラインのどちらで動いているかを返すAPI
+@app.route('/api/mode')
+def api_get_mode():
+    return jsonify({"mode": "offline" if is_offline else "online"})
+
+
 # コース一覧を取得するAPI
 @app.route('/api/courses')
 def api_get_all_courses():
     if is_offline:
-        # オフラインモードの場合、ローカルからコース一覧ファイルを取得する
-        url = docs_dir() / "docs" / "course_list.json"
-        with url.open('r', encoding='utf-8') as f:
-            data = json.load(f)
-            return jsonify(data)
+        # オフラインモードの場合、docs フォルダの構成からコース一覧を作る
+        return jsonify(generate_course_structure(docs_dir()))
     else: 
         # オンラインモードの場合、指定されたURLからコース一覧ファイルを取得する
-        url = "https://mino-8136.github.io/JohoJupyterChecker/course_list.json"
         try:
-            response = urllib.request.urlopen(url)
+            response = urllib.request.urlopen(online_course_list_url)
             data = json.loads(response.read().decode('utf-8'))
             return jsonify(data)
         except urllib.error.HTTPError as e:
@@ -49,11 +56,13 @@ def api_get_all_courses():
 @app.route('/api/assignments', methods=['POST'])
 def api_get_all_assignments():
     if is_offline:
-        # オフラインモードの場合、指定されたディレクトリ内のjsonファイルを取得
-        url = docs_dir() / "docs" / request.json['url']
-        with url.open('r', encoding='utf-8') as f:
-            data = json.load(f)
-            return jsonify(data)
+        # オフラインモードの場合、docs フォルダ内のjsonファイルを取得(一覧にないものは断る)
+        try:
+            return jsonify(load_assignment(docs_dir(), request.json['url']))
+        except FileNotFoundError:
+            return jsonify({"error": "課題ファイルが見つかりません"}), 404
+        except ValueError as e:
+            return jsonify({"error": f"課題ファイルの形式が正しくありません: {e}"}), 500
     else:
         # オンラインモードの場合、指定されたURLから課題ファイルを取得する
         url = request.json['url']
@@ -105,6 +114,7 @@ def run_dev_server():
     # 開発用: 画面は `npm run dev` で動かし、このサーバーはAPIだけを担当する
     token = generate_token()
     protect_local_api(app, token, DEV_PORT, extra_origins=[DEV_SCREEN])
+    print(f"動作モード: {'オフライン' if is_offline else 'オンライン'}", flush=True)
     print(f"ブラウザで開くURL: {DEV_SCREEN}/#token={token}", flush=True)
     app.run(host="127.0.0.1", port=DEV_PORT, debug=False)
 

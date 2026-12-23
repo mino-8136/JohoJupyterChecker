@@ -18,10 +18,13 @@ export default defineConfig({
     screenshot: 'only-on-failure'
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 600, height: 800 } } }],
-  webServer: {
-    command: `"${python}" e2e/server.py`,
+  webServer: [
+    { mode: 'online', port: 5055 },
+    { mode: 'offline', port: 5056 }
+  ].map(({ mode, port }) => ({
+    command: `"${python}" e2e/server.py ${mode} ${port}`,
     env: { PYTHONUTF8: '1' },
-    port: 5055,
+    port,
     reuseExistingServer: false
-  }
+  }))
 })

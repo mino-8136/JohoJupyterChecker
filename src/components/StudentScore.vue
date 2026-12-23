@@ -112,12 +112,13 @@ function copyResult() {
   const score = currentScore.value
 
   // 暗号化キーを用いて課題得点情報を暗号化(TODO : バックエンドへ移す)
-  // 検出できる不正 : 課題名を書き換えた・スコアを書き換えた・他人の学年組番号を入力して提出した
+  // 検出できる不正 : 課題名を書き換えた・スコアを書き換えた・他人の学年組番号を入力して提出した・問題データを書き換えた
   const encryptedData = CryptoJS.AES.encrypt(
     JSON.stringify({
       assignmentTitle: assignmentTitle,
       studentId: studentId.value,
-      score: score
+      score: score,
+      hash: store.selectedAssignment.problemsHash
     }),
     encryptionKey
   ).toString()

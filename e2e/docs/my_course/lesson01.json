@@ -1,0 +1,13 @@
+{
+  "id": "1",
+  "title": "自作の課題",
+  "description": "オフラインの画面テストで使う課題です。",
+  "problems": [
+    {
+      "name": "課題1",
+      "description": "「こんにちは」と表示してください。",
+      "points": 100,
+      "testCases": [{ "input": "", "output": "こんにちは\n" }]
+    }
+  ]
+}
