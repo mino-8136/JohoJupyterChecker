@@ -220,8 +220,9 @@ docs/
 - Python 3.12
 - Node.js 20.15.0
 - npm install axios vue-axios crypto-js
-- pip install flask flask-cors nbformat pywebview pyinstaller
-- 内部サーバーは http://localhost:5000 で融通
+- pip install flask nbformat pywebview pyinstaller
+- 画面とPythonは、PC内だけで使うサーバーを通してやり取りする
+  - 他のサイトから悪用されないように、起動ごとに変わる合言葉がないと採点できない仕組みになっている
 
 ### Projectの初回起動と仮想環境の用意
 
@@ -229,7 +230,7 @@ docs/
 npm install
 python -m venv .venv
 .venv\Scripts\activate
-pip install flask flask-cors nbformat pywebview pyinstaller
+pip install flask nbformat pywebview pyinstaller
 ```
 
 ### Python経由でのテスト起動
@@ -239,7 +240,19 @@ npm run build
 py main.py
 ```
 
-※ このまま`npm run dev`でブラウザ上でチェック可能
+### ブラウザでの開発用の起動
+
+ターミナルを2つ開き、それぞれで次を実行します。
+
+```sh
+npm run dev
+```
+
+```sh
+py main.py --dev
+```
+
+2つ目のターミナルに表示されたURLをブラウザで開きます。URLには合言葉が含まれるため、`http://localhost:5173` だけを開いても採点はできません。
 
 ### アプリケーションのビルド
 
@@ -255,7 +268,7 @@ pyinstaller main.py --onefile --distpath application --clean --add-data "dist;di
 npm install
 python -m venv .venv
 .venv\Scripts\activate
-pip install flask flask-cors nbformat pywebview pyinstaller
+pip install flask nbformat pywebview pyinstaller
 npm run build
 pyinstaller main.py --onefile --distpath application --clean --add-data "dist;dist" -n JohoJupyterChecker
 ```

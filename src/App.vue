@@ -25,6 +25,7 @@ import { ref, onMounted, watch } from 'vue'
 import AssignmentSelector from './components/AssignmentSelector.vue'
 import AssignmentView from './views/AssignmentView.vue'
 import { useAssignmentStore } from '@/stores/assignmentStore'
+import { apiFetch } from '@/components/utils/api'
 
 const store = useAssignmentStore()
 const allCourses = ref<string[]>([])
@@ -33,7 +34,7 @@ const assignmentSelector = ref<typeof AssignmentSelector>()
 // Pythonからコース一覧を取得し、jsonをstoreに設定する
 async function getAllCourses() {
   try {
-    const response = await fetch('http://localhost:5000/api/courses', {
+    const response = await apiFetch('/api/courses', {
       method: 'GET',
       headers: { 'Content-Type': 'application/json' }
     })

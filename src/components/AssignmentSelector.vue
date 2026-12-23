@@ -17,6 +17,7 @@
 import { ref } from 'vue'
 import { useAssignmentStore } from '../stores/assignmentStore'
 import { Assignment } from './utils/Commons'
+import { apiFetch } from './utils/api'
 
 const store = useAssignmentStore()
 const allAssignments = ref<Array<Assignment>>([]) // 全課題の情報をローカル管理(storeしない)
@@ -42,7 +43,7 @@ async function getAllAssignments(course: string) {
     try {
       // 指定されたURLから課題データを取得し、allAssignmentsに格納
       const url = assignment.url
-      const response = await fetch('http://localhost:5000/api/assignments', {
+      const response = await apiFetch('/api/assignments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url })

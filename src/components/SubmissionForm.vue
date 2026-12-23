@@ -27,6 +27,7 @@
 import { ref } from 'vue'
 import { useAssignmentStore } from '../stores/assignmentStore'
 import { Assignment } from './utils/Commons'
+import { apiFetch } from './utils/api'
 
 const store = useAssignmentStore()
 
@@ -66,7 +67,7 @@ async function submitForm() {
   loading.value = true
 
   try {
-    const response = await fetch('http://localhost:5000/api/submit', {
+    const response = await apiFetch('/api/submit', {
       method: 'POST',
       body: formData
     })
