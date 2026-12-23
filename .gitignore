@@ -36,3 +36,8 @@ application/
 
 *.tsbuildinfo
 /pyinstaller
+
+# テスト
+.pytest_cache/
+/test-results/
+/playwright-report/
