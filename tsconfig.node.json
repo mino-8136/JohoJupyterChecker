@@ -5,10 +5,12 @@
     "vitest.config.*",
     "cypress.config.*",
     "nightwatch.conf.*",
-    "playwright.config.*"
+    "playwright.config.*",
+    "e2e/**/*"
   ],
   "compilerOptions": {
     "composite": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "noEmit": true,
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
 

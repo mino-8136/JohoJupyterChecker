@@ -1,0 +1,60 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    # 公開直後の不正なバージョンを避けるため、7日待つ (セキュリティ修正は待たない)
+    cooldown:
+      default-days: 7
+    groups:
+      # 通常の更新: 週1回、1つの PR にまとめる
+      weekly-updates:
+        applies-to: version-updates
+        patterns: ['*']
+      # 脆弱性の修正: 見つかり次第、1つの PR にまとめる (メジャー更新は個別の PR)
+      security-updates:
+        applies-to: security-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      # 通常のメジャー更新は手動で行う (脆弱性の修正には影響しない)
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    # 公開直後の不正なバージョンを避けるため、7日待つ (セキュリティ修正は待たない)
+    cooldown:
+      default-days: 7
+    groups:
+      # 通常の更新: 週1回、1つの PR にまとめる
+      weekly-python-updates:
+        applies-to: version-updates
+        patterns: ['*']
+      # 脆弱性の修正: 見つかり次第、1つの PR にまとめる (メジャー更新は個別の PR)
+      security-python-updates:
+        applies-to: security-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      # 通常のメジャー更新は手動で行う (脆弱性の修正には影響しない)
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: Asia/Tokyo
+    groups:
+      actions:
+        patterns: ['*']

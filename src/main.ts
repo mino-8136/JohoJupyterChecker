@@ -30,14 +30,10 @@ const vuetify = createVuetify({
   }
 })
 
-// Axios
-import axios from 'axios'
-import VueAxios from 'vue-axios'
 
 const app = createApp(App)
 
 app.use(createPinia().use(piniaPluginPersistedstate))
 app.use(router)
 app.use(vuetify)
-app.use(VueAxios, axios)
 app.mount('#app')

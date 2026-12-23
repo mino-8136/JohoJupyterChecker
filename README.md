@@ -218,9 +218,8 @@ docs/
 ### 開発要件
 
 - Python 3.12
-- Node.js 20.15.0
-- npm install axios vue-axios crypto-js
-- pip install flask nbformat pywebview pyinstaller
+- Node.js 24
+- 使用する部品の一覧: JavaScript は `package.json`、Python は `requirements.txt`(アプリ用)と `requirements-dev.txt`(開発用)
 - 画面とPythonは、PC内だけで使うサーバーを通してやり取りする
   - 他のサイトから悪用されないように、起動ごとに変わる合言葉がないと採点できない仕組みになっている
 
@@ -230,7 +229,7 @@ docs/
 npm install
 python -m venv .venv
 .venv\Scripts\activate
-pip install flask nbformat pywebview pyinstaller
+pip install -r requirements-dev.txt
 ```
 
 ### Python経由でのテスト起動
@@ -254,12 +253,23 @@ py main.py --dev
 
 2つ目のターミナルに表示されたURLをブラウザで開きます。URLには合言葉が含まれるため、`http://localhost:5173` だけを開いても採点はできません。
 
+### 自動テスト
+
+採点・外部からのアクセス拒否・画面の動作を確認します。PRを作るとGitHub Actionsでも自動で実行されます。
+
+```sh
+npx playwright install chromium  # 初回のみ
+npm run build
+pytest
+npm run test:e2e
+```
+
 ### アプリケーションのビルド
 
 ```sh
 .venv\Scripts\activate
 npm run build
-pyinstaller main.py --onefile --distpath application --clean --add-data "dist;dist" -n JohoJupyterChecker
+pyinstaller JohoJupyterChecker.spec --distpath application --clean --noconfirm
 ```
 
 ### 授業者向けのアプリ化手順(初回のみ)
@@ -268,9 +278,9 @@ pyinstaller main.py --onefile --distpath application --clean --add-data "dist;di
 npm install
 python -m venv .venv
 .venv\Scripts\activate
-pip install flask nbformat pywebview pyinstaller
+pip install -r requirements-dev.txt
 npm run build
-pyinstaller main.py --onefile --distpath application --clean --add-data "dist;dist" -n JohoJupyterChecker
+pyinstaller JohoJupyterChecker.spec --distpath application --clean --noconfirm
 ```
 
 ### 授業者向けのアプリ化手順(2回目以降)
@@ -278,5 +288,5 @@ pyinstaller main.py --onefile --distpath application --clean --add-data "dist;di
 ```sh
 .venv\Scripts\activate
 npm run build
-pyinstaller main.py --onefile --distpath application --clean --add-data "dist;dist" -n JohoJupyterChecker
+pyinstaller JohoJupyterChecker.spec --distpath application --clean --noconfirm
 ```
