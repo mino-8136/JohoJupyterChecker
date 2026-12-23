@@ -1,4 +1,7 @@
 <template>
+  <v-alert v-if="failedFiles.length" type="warning" variant="tonal" class="ma-4">
+    読み込めなかった課題があります: {{ failedFiles.join('、') }}
+  </v-alert>
   <v-tabs v-model="selectedAssignmentId" grow show-arrows>
     <v-tab
       v-for="(assignment, index) in allAssignments"
@@ -18,16 +21,19 @@ import { ref } from 'vue'
 import { useAssignmentStore } from '../stores/assignmentStore'
 import { Assignment } from './utils/Commons'
 import { apiFetch } from './utils/api'
+import { calculateProblemsHash } from './utils/problemsHash'
 
 const store = useAssignmentStore()
 const allAssignments = ref<Array<Assignment>>([]) // 全課題の情報をローカル管理(storeしない)
 const selectedAssignmentId = ref<number | null>(null) // 選択された課題のIDをローカルに管理
+const failedFiles = ref<string[]>([]) // 読み込めなかった課題のファイル名
 
 // store.allCoursesのキーの型を定義する
 interface AllCoursesJSON {
   [key: string]: any
 }
 interface AllAssignmentsJSON {
+  filename: string
   url: string
 }
 
@@ -35,6 +41,7 @@ interface AllAssignmentsJSON {
 async function getAllAssignments(course: string) {
   // 既に読み込まれている課題データを初期化
   allAssignments.value = []
+  failedFiles.value = []
   store.initiateSelectedAssignment()
 
   // store.allCoursesJSONから指定コース名をもとに、課題データを取得
@@ -53,12 +60,14 @@ async function getAllAssignments(course: string) {
       }
 
       const data = await response.json()
+      data.problemsHash = calculateProblemsHash(data.problems)
       allAssignments.value.push(data)
       allAssignments.value.sort((a, b) => a.id - b.id)
 
       changeAssignment(0)
     } catch (e) {
       console.error(e)
+      failedFiles.value.push(assignment.filename)
     }
   })
 }
